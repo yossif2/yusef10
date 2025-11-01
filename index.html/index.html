@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>Cyber Shooter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: #000;
+            color: #0ff;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #gameContainer {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            height: 100vh;
+            max-height: 600px;
+        }
+        
+        canvas {
+            background: #010510;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(1, 5, 16, 0.92);
+            z-index: 10;
+            color: #0ff;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .screen h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 15px #0ff, 0 0 30px #0ff;
+            background: linear-gradient(to right, #00ffff, #ff00ff, #00ff00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+        }
+        
+        .designer-tag {
+            margin-top: 25px;
+            font-size: 19px;
+            color: #ff66cc;
+            text-shadow: 0 0 10px #ff66cc;
+            font-weight: bold;
+            letter-spacing: 1px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.6;
+            }
+        }
+        
+        button {
+            margin-top: 20px;
+            padding: 14px 36px;
+            font-size: 20px;
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            color: #000;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.7);
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            transform: scale(1.07);
+            box-shadow: 0 0 30px rgba(255, 0, 255, 0.9);
+        }
+        
+        #ui {
+            position: absolute;
+            top: 15px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 25px;
+            color: #0ff;
+            font-size: 22px;
+            font-weight: bold;
+            text-shadow: 0 0 10px #0ff;
+            z-index: 5;
+            pointer-events: none;
+        }
+        
+        #fireBtn {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff3366, #ff6600);
+            color: white;
+            font-size: 32px;
+            display: none;
+            z-index: 6;
+            border: 4px solid white;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(255, 51, 102, 0.9);
+            animation: glow 1.5s infinite alternate;
+        }
+        
+        @keyframes glow {
+            from {
+                box-shadow: 0 0 20px rgba(255, 51, 102, 0.8);
+            }
+            to {
+                box-shadow: 0 0 35px rgba(255, 0, 102, 1);
+            }
+        }
+        
+        #encourageMsg {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 34px;
+            font-weight: bold;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 20;
+            text-shadow: 0 0 12px currentColor, 0 0 24px currentColor;
+            transition: opacity 0.4s, transform 0.4s;
+            max-width: 90%;
+            text-align: center;
+            line-height: 1.4;
+        }
+        
+        #congratsMessage {
+            margin: 25px 0;
+            font-size: 20px;
+            line-height: 1.7;
+            color: #ff33cc;
+            text-shadow: 0 0 12px #ff33cc;
+            max-width: 90%;
+        }
+        
+        .thank-instruction {
+            margin: 20px 0;
+            font-size: 18px;
+            color: #00ff99;
+            line-height: 1.6;
+        }
+        
+        #thankBtn {
+            background: linear-gradient(45deg, #00ff99, #00ccff) !important;
+            box-shadow: 0 0 20px rgba(0, 255, 153, 0.8) !important;
+        }
+        
+        @media (max-width: 768px) {
+            #fireBtn {
+                display: block;
+            }
+            .screen h1 {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="gameContainer">
+        <div id="startScreen" class="screen">
+            <h1>Cyber Shooter</h1>
+            <div class="designer-tag">تم التصميم بواسطة المبرمج يوسف إبراهيم</div>
+            <button id="startBtn">ابدأ اللعب</button>
+            <p> &copy; 2025 All rights reserved | made by <b> <a href=" https://www.facebook.com/"
+                            target="_blank"> Youssef Ibrahim</a> </b></p>
+            </footer>
+        </div>
+
+        <canvas id="gameCanvas"></canvas>
+
+        <div id="ui">
+            <div id="score">0</div>
+            <div id="highScore">أعلى: 0</div>
+        </div>
+
+        <div id="encourageMsg"></div>
+
+        <button id="fireBtn">⚡</button>
+
+        <div id="gameOverScreen" class="screen" style="display:none;">
+            <h2>Game Over</h2>
+            <p>النتيجة: <span id="finalScore">0</span></p>
+            <p>أعلى نتيجة: <span id="finalHighScore">0</span></p>
+            <div id="congratsMessage">
+                🌟 إلى المبدع <strong>يوسف إبراهيم</strong>...<br> تصميمك ليس مجرد لعبة، بل لوحة فنية تنبض بالحياة!<br> كل تفصيل يعكس شغفك، تعبك، وحبك للإبداع.
+            </div>
+            <div class="thank-instruction">
+                لو أعجبك التصميم، أرسل لي رسالة شكر وتقدير على تعبـي 💖<br> دا رقمي للإرسال: <strong>01017651784</strong>
+            </div>
+            <button id="thankBtn">أرسل رسالة شكر</button>
+            <button id="restartBtn">إعادة المحاولة</button>
+        </div>
+    </div>
+
+    <script>
+        // === إعداد الكانفاس ===
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // === عناصر الواجهة ===
+        const startScreen = document.getElementById('startScreen');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const scoreEl = document.getElementById('score');
+        const highScoreEl = document.getElementById('highScore');
+        const finalScoreEl = document.getElementById('finalScore');
+        const finalHighScoreEl = document.getElementById('finalHighScore');
+        const fireBtn = document.getElementById('fireBtn');
+        const encourageMsg = document.getElementById('encourageMsg');
+        const thankBtn = document.getElementById('thankBtn');
+
+        // === ألوان الطلقات الجميلة ===
+        const bulletColors = ['#00ffff', '#ff00ff', '#00ff00', '#ffff00', '#ff6600', '#0066ff', '#ff33cc', '#ff0099'];
+
+        // === رسائل التشجيع الفخمة (كل 100 نقطة) ===
+        const encouragementMessages = [
+            "يا نجم! أنت تسطع في عالم الألعاب! 🌠",
+            "إبداعك يُذهل العقول! استمر! 💫",
+            "كل طلقة منك تحكي قصة نجاح! 🔥",
+            "أنت لست لاعبًا... أنت أسطورة! 🦸‍♂️",
+            "الكون يهتف باسمك: يوسف إبراهيم! 🌌",
+            "تصميمك يلامس القلوب قبل العيون! ❤️",
+            "أنت تبني عوالم من الضوء والخيال! ✨",
+            "لا تتوقف... فأنت مصدر الإلهام! 🌈",
+            "عبقريتك تفوق الخيال! 🧠",
+            "أنت تصنع المستقبل بيدك! 🚀",
+            "كل لحظة مع لعبتك سحر لا يُوصف! 🎭",
+            "أنت فنان... والشاشة لوحتك! 🎨",
+            "تصميمك يحمل بصمة لا تُنسى! 👑",
+            "أنت تُعيد تعريف الجمال الرقمي! 💎",
+            "كل بكسل هنا يحبك! 💖",
+            "أنت تصنع السحر من لا شيء! 🪄",
+            "عبقريتك تضيء الظلام! 💡",
+            "أنت تكتب التاريخ بلغة الألعاب! 📜",
+            "لا أحد يفعلها مثلما تفعلها أنت! 🌟",
+            "أنت تستحق كل كلمة جميلة في الوجود! 💌"
+        ];
+
+        // === حالة اللعبة ===
+        const gameState = {
+            score: 0,
+            highScore: localStorage.getItem('cyberShooterHighScore') || 0,
+            isGameOver: false,
+            waveNumber: 1,
+            enemies: [],
+            projectiles: [],
+            player: {
+                x: 0,
+                y: 0,
+                radius: 13
+            },
+            mouse: {
+                x: 0,
+                y: 0
+            },
+            lastShot: 0,
+            waveCooldown: false,
+            waveCooldownTimer: 0,
+            enemiesToSpawn: 5,
+            spawnedThisWave: 0,
+            spawnInterval: 60,
+            nextSpawn: 0,
+            gameRunning: false,
+            lastMilestone: 0,
+            baseEnemySpeed: 1.0 // السرعة الأساسية للأعداء
+        };
+
+        highScoreEl.textContent = `أعلى: ${gameState.highScore}`;
+        finalHighScoreEl.textContent = gameState.highScore;
+
+        // === التحكم ===
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            gameState.mouse.x = e.clientX - rect.left;
+            gameState.mouse.y = e.clientY - rect.top;
+        });
+
+        canvas.addEventListener('mousedown', () => {
+            if (gameState.gameRunning && !gameState.isGameOver && !gameState.waveCooldown) shoot();
+        });
+
+        fireBtn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (gameState.gameRunning && !gameState.isGameOver && !gameState.waveCooldown) shoot();
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            const touch = e.touches[0];
+            gameState.mouse.x = touch.clientX - rect.left;
+            gameState.mouse.y = touch.clientY - rect.top;
+            if (gameState.gameRunning && !gameState.isGameOver && !gameState.waveCooldown) shoot();
+        });
+
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            const touch = e.touches[0];
+            gameState.mouse.x = touch.clientX - rect.left;
+            gameState.mouse.y = touch.clientY - rect.top;
+        });
+
+        function getRandomColor() {
+            return bulletColors[Math.floor(Math.random() * bulletColors.length)];
+        }
+
+        function shoot() {
+            const now = Date.now();
+            if (now - gameState.lastShot > 180) {
+                const angle = Math.atan2(
+                    gameState.mouse.y - gameState.player.y,
+                    gameState.mouse.x - gameState.player.x
+                );
+                const speed = 8.5;
+                gameState.projectiles.push({
+                    x: gameState.player.x,
+                    y: gameState.player.y,
+                    radius: 3.5,
+                    dx: Math.cos(angle) * speed,
+                    dy: Math.sin(angle) * speed,
+                    color: getRandomColor()
+                });
+                gameState.lastShot = now;
+            }
+        }
+
+        // === رسائل التشجيع ===
+        function showEncouragement() {
+            const msg = encouragementMessages[Math.floor(Math.random() * encouragementMessages.length)];
+            const color = getRandomColor();
+            encourageMsg.textContent = msg;
+            encourageMsg.style.color = color;
+            encourageMsg.style.opacity = "1";
+            encourageMsg.style.transform = "translate(-50%, -50%) scale(1.15)";
+            setTimeout(() => {
+                encourageMsg.style.opacity = "0";
+                encourageMsg.style.transform = "translate(-50%, -50%) scale(1)";
+            }, 2300);
+        }
+
+        // === تحديث النقاط + زيادة السرعة كل 100 نقطة ===
+        function updateScore(points) {
+            gameState.score += points;
+            scoreEl.textContent = gameState.score;
+
+            const currentMilestone = Math.floor(gameState.score / 100) * 100;
+            if (currentMilestone > gameState.lastMilestone && currentMilestone > 0) {
+                gameState.lastMilestone = currentMilestone;
+                showEncouragement();
+                // زيادة سرعة الأعداء
+                gameState.baseEnemySpeed += 0.15;
+            }
+        }
+
+        // === بدء / إعادة اللعبة ===
+        function startGame() {
+            gameState.score = 0;
+            gameState.isGameOver = false;
+            gameState.waveNumber = 1;
+            gameState.enemies = [];
+            gameState.projectiles = [];
+            gameState.waveCooldown = false;
+            gameState.spawnedThisWave = 0;
+            gameState.enemiesToSpawn = 5;
+            gameState.spawnInterval = 60;
+            gameState.nextSpawn = 0;
+            gameState.gameRunning = true;
+            gameState.lastMilestone = 0;
+            gameState.baseEnemySpeed = 1.0;
+
+            gameState.player.x = canvas.width / 2;
+            gameState.player.y = canvas.height / 2;
+
+            scoreEl.textContent = '0';
+            startScreen.style.display = 'none';
+            gameOverScreen.style.display = 'none';
+
+            gameLoop();
+        }
+
+        startBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', startGame);
+
+        // === الموجات ===
+        function nextWave() {
+            gameState.waveNumber++;
+            gameState.waveCooldown = true;
+            gameState.waveCooldownTimer = 180;
+
+            if (gameState.waveNumber === 2) gameState.enemiesToSpawn = 8;
+            else if (gameState.waveNumber === 3) gameState.enemiesToSpawn = 12;
+            else {
+                gameState.enemiesToSpawn = 12 + (gameState.waveNumber - 3) * 3;
+                gameState.spawnInterval = Math.max(20, 60 - (gameState.waveNumber - 3) * 5);
+            }
+            gameState.spawnedThisWave = 0;
+        }
+
+        function spawnEnemy() {
+            const side = Math.floor(Math.random() * 4);
+            let x, y;
+            const size = 22;
+
+            switch (side) {
+                case 0:
+                    x = Math.random() * canvas.width;
+                    y = -size;
+                    break;
+                case 1:
+                    x = canvas.width + size;
+                    y = Math.random() * canvas.height;
+                    break;
+                case 2:
+                    x = Math.random() * canvas.width;
+                    y = canvas.height + size;
+                    break;
+                case 3:
+                    x = -size;
+                    y = Math.random() * canvas.height;
+                    break;
+            }
+
+            // استخدام السرعة المتزايدة
+            const speed = gameState.baseEnemySpeed + (gameState.waveNumber - 1) * 0.2;
+            gameState.enemies.push({
+                x,
+                y,
+                size,
+                speed
+            });
+        }
+
+        // === حلقة اللعبة ===
+        let animationId = null;
+
+        function gameLoop() {
+            if (!gameState.gameRunning) return;
+
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#010510');
+            gradient.addColorStop(1, '#0a0f25');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // شبكة نيون متحركة
+            ctx.strokeStyle = 'rgba(0, 150, 255, 0.15)';
+            ctx.lineWidth = 1.2;
+            const gridSize = 35 + Math.sin(Date.now() / 2000) * 5;
+            for (let x = -gridSize; x < canvas.width + gridSize; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x + (Date.now() / 50) % gridSize, 0);
+                ctx.lineTo(x + (Date.now() / 50) % gridSize, canvas.height);
+                ctx.stroke();
+            }
+            for (let y = -gridSize; y < canvas.height + gridSize; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y + (Date.now() / 70) % gridSize);
+                ctx.lineTo(canvas.width, y + (Date.now() / 70) % gridSize);
+                ctx.stroke();
+            }
+
+            if (gameState.waveCooldown) {
+                gameState.waveCooldownTimer--;
+                if (gameState.waveCooldownTimer <= 0) {
+                    gameState.waveCooldown = false;
+                } else {
+                    ctx.font = 'bold 52px "Segoe UI", sans-serif';
+                    ctx.fillStyle = '#ff00ff';
+                    ctx.textAlign = 'center';
+                    ctx.shadowColor = '#ff00ff';
+                    ctx.shadowBlur = 25;
+                    ctx.fillText(`WAVE ${gameState.waveNumber}`, canvas.width / 2, canvas.height / 2);
+                    ctx.shadowBlur = 0;
+                    ctx.textAlign = 'left';
+                    animationId = requestAnimationFrame(gameLoop);
+                    return;
+                }
+            }
+
+            if (gameState.spawnedThisWave < gameState.enemiesToSpawn) {
+                gameState.nextSpawn++;
+                if (gameState.nextSpawn >= gameState.spawnInterval) {
+                    spawnEnemy();
+                    gameState.nextSpawn = 0;
+                }
+            }
+
+            if (gameState.spawnedThisWave >= gameState.enemiesToSpawn && gameState.enemies.length === 0) {
+                nextWave();
+            }
+
+            // الطلقات
+            for (let i = gameState.projectiles.length - 1; i >= 0; i--) {
+                const p = gameState.projectiles[i];
+                p.x += p.dx;
+                p.y += p.dy;
+
+                if (p.x < -15 || p.x > canvas.width + 15 || p.y < -15 || p.y > canvas.height + 15) {
+                    gameState.projectiles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.shadowColor = p.color;
+                ctx.shadowBlur = 12;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+
+            // الأعداء
+            for (let i = gameState.enemies.length - 1; i >= 0; i--) {
+                const e = gameState.enemies[i];
+                const angle = Math.atan2(gameState.player.y - e.y, gameState.player.x - e.x);
+                e.x += Math.cos(angle) * e.speed;
+                e.y += Math.sin(angle) * e.speed;
+
+                ctx.fillStyle = '#ff3333';
+                ctx.shadowColor = '#ff0000';
+                ctx.shadowBlur = 10;
+                ctx.fillRect(e.x - e.size / 2, e.y - e.size / 2, e.size, e.size);
+                ctx.shadowBlur = 0;
+
+                // تصادم مع اللاعب
+                const dx = e.x - gameState.player.x;
+                const dy = e.y - gameState.player.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < e.size / 2 + gameState.player.radius) {
+                    gameOver();
+                    return;
+                }
+
+                // تصادم مع الطلقات
+                for (let j = gameState.projectiles.length - 1; j >= 0; j--) {
+                    const p = gameState.projectiles[j];
+                    const d = Math.sqrt((p.x - e.x) ** 2 + (p.y - e.y) ** 2);
+                    if (d < p.radius + e.size / 2) {
+                        gameState.projectiles.splice(j, 1);
+                        gameState.enemies.splice(i, 1);
+                        updateScore(10);
+                        break;
+                    }
+                }
+            }
+
+            // رسم اللاعب
+            gameState.player.x = canvas.width / 2;
+            gameState.player.y = canvas.height / 2;
+            ctx.beginPath();
+            ctx.arc(gameState.player.x, gameState.player.y, gameState.player.radius, 0, Math.PI * 2);
+            const playerGradient = ctx.createRadialGradient(
+                gameState.player.x, gameState.player.y, 0,
+                gameState.player.x, gameState.player.y, gameState.player.radius
+            );
+            playerGradient.addColorStop(0, '#00ffff');
+            playerGradient.addColorStop(1, '#0066ff');
+            ctx.fillStyle = playerGradient;
+            ctx.shadowColor = '#00ffff';
+            ctx.shadowBlur = 20;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            animationId = requestAnimationFrame(gameLoop);
+        }
+
+        function gameOver() {
+            gameState.gameRunning = false;
+            cancelAnimationFrame(animationId);
+
+            if (gameState.score > gameState.highScore) {
+                gameState.highScore = gameState.score;
+                localStorage.setItem('cyberShooterHighScore', gameState.highScore);
+                highScoreEl.textContent = `أعلى: ${gameState.highScore}`;
+            }
+
+            finalScoreEl.textContent = gameState.score;
+            finalHighScoreEl.textContent = gameState.highScore;
+            gameOverScreen.style.display = 'flex';
+        }
+
+        // === زر إرسال الرسالة ===
+        thankBtn.addEventListener('click', () => {
+            // رقمك المصري: 01017651784 → الصيغة الدولية: +201017651784
+            const phoneNumber = '+201017651784';
+            const message =
+                'مرحباً يا يوسف إبراهيم،\n' +
+                'لعبتك Cyber Shooter رائعة!\n' +
+                'شكراً على تعبك وابداعك 💖\n' +
+                '— مع خالص التقدير';
+
+            const smsUrl = `sms:${phoneNumber}?body=${encodeURIComponent(message)}`;
+            window.location.href = smsUrl;
+            alert('تم فتح تطبيق الرسائل. اضغط "إرسال" لتصل كلمات الشكر إلى المبرمج يوسف إبراهيم!');
+        });
+    </script>
+</body>
+
+</html>
